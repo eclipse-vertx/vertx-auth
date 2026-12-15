@@ -10,9 +10,12 @@
  */
 open module io.vertx.tests {
   requires apacheds.core.annotations;
+  requires apacheds.core.api;
+  requires apacheds.protocol.ldap;
   requires apacheds.server.annotations;
   requires apacheds.test.framework;
   requires io.vertx.auth.ldap;
   requires io.vertx.testing.unit;
   requires junit;
+  requires api.ldap.model;
 }
