@@ -26,6 +26,7 @@ import io.vertx.core.impl.VertxInternal;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.auth.User;
+import io.vertx.ext.auth.authentication.CredentialValidationException;
 import io.vertx.ext.auth.authentication.Credentials;
 import io.vertx.ext.auth.authentication.UsernamePasswordCredentials;
 import io.vertx.ext.auth.ldap.LdapAuthentication;
@@ -65,6 +66,10 @@ public class LdapAuthenticationImpl implements LdapAuthentication {
       authInfo.checkValid(null);
     } catch (RuntimeException e) {
       return Future.failedFuture(e);
+    }
+
+    if (authInfo.getPassword().isEmpty()) {
+      return Future.failedFuture(new CredentialValidationException("password cannot be empty"));
     }
 
     String ldapPrincipal = getLdapPrincipal(authInfo.getUsername());
