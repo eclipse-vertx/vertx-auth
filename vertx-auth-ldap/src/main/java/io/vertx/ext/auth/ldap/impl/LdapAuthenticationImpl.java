@@ -59,6 +59,10 @@ public class LdapAuthenticationImpl implements LdapAuthentication {
       return Future.failedFuture(e);
     }
 
+    if (authInfo.getPassword().isEmpty()) {
+      return Future.failedFuture(new CredentialValidationException("password cannot be empty"));
+    }
+
     String ldapPrincipal = getLdapPrincipal(authInfo.getUsername());
     return createLdapContext(ldapPrincipal, authInfo.getPassword())
       .compose(ldapContext -> {
