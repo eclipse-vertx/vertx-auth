@@ -30,7 +30,7 @@ import io.vertx.sqlclient.SqlClient;
 public interface SqlAuthorization extends AuthorizationProvider {
 
   /**
-   * Create a JDBC authorization provider implementation
+   * Create a SQL authorization provider implementation
    *
    * @param client the SQL client instance
    * @return the auth provider
@@ -40,7 +40,7 @@ public interface SqlAuthorization extends AuthorizationProvider {
   }
 
   /**
-   * Create a JDBC authorization provider implementation
+   * Create a SQL authorization provider implementation
    *
    * @param client  the SQL client instance
    * @param options the {@link SqlAuthorizationOptions}

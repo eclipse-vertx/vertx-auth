@@ -16,12 +16,16 @@
 
 package io.vertx.ext.auth.sqlclient;
 
+import io.vertx.codegen.annotations.GenIgnore;
 import io.vertx.codegen.annotations.VertxGen;
+import io.vertx.core.json.JsonObject;
 import io.vertx.ext.auth.authentication.AuthenticationProvider;
 import io.vertx.ext.auth.sqlclient.impl.SqlAuthenticationImpl;
+import io.vertx.sqlclient.Row;
 import io.vertx.sqlclient.SqlClient;
 
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Factory interface for creating {@link io.vertx.ext.auth.authentication.AuthenticationProvider} instances that use the Vert.x SQL client.
@@ -32,9 +36,9 @@ import java.util.Map;
 public interface SqlAuthentication extends AuthenticationProvider {
 
   /**
-   * Create a JDBC auth provider implementation
+   * Create a SQL auth provider implementation
    *
-   * @param client the JDBC client instance
+   * @param client the SQL client instance
    * @return the auth provider
    */
   static SqlAuthentication create(SqlClient client) {
@@ -42,14 +46,37 @@ public interface SqlAuthentication extends AuthenticationProvider {
   }
 
   /**
-   * Create a JDBC auth provider implementation
+   * Create a SQL auth provider implementation
    *
-   * @param client  the JDBC client instance
+   * @param client  the SQL client instance
    * @param options authentication options
    * @return the auth provider
    */
   static SqlAuthentication create(SqlClient client, SqlAuthenticationOptions options) {
     return new SqlAuthenticationImpl(client, options);
+  }
+
+  /**
+   * Create a SQL auth provider implementation that adds data from the authentication query row
+   * to the principal of the authenticated user.
+   * <p>
+   * The authentication query must return the hashed password in the first column. After the
+   * password is verified, the {@code principalMapper} receives the complete row: all the columns
+   * that the query returns, including the hashed password. The mapper must handle this data with
+   * care, and must not copy the hashed password or other secrets into the user.
+   * <p>
+   * The JSON object returned by the mapper is merged into the {@link io.vertx.ext.auth.User#principal()}
+   * of the authenticated user. The keys that the principal already holds, {@code username} and
+   * {@code amr}, are kept. When the mapper throws an exception, the authentication fails.
+   *
+   * @param client          the SQL client instance
+   * @param options         authentication options
+   * @param principalMapper maps the authenticated row to extra principal data, may return {@code null}
+   * @return the auth provider
+   */
+  @GenIgnore(GenIgnore.PERMITTED_TYPE)
+  static SqlAuthentication create(SqlClient client, SqlAuthenticationOptions options, Function<Row, JsonObject> principalMapper) {
+    return new SqlAuthenticationImpl(client, options, principalMapper);
   }
 
   /**

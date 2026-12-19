@@ -21,7 +21,7 @@ import io.vertx.codegen.json.annotations.JsonGen;
 import io.vertx.core.json.JsonObject;
 
 /**
- * Options configuring JDBC authentication.
+ * Options configuring SQL authentication.
  *
  * @author <a href="mailto:julien@julienviet.com">Julien Viet</a>
  */
