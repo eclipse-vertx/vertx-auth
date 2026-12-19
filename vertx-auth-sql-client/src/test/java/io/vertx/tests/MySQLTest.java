@@ -1,5 +1,7 @@
 package io.vertx.tests;
 
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
 import io.vertx.ext.auth.User;
 import io.vertx.ext.auth.authentication.AuthenticationProvider;
 import io.vertx.ext.auth.authentication.Credentials;
@@ -8,6 +10,7 @@ import io.vertx.ext.auth.authorization.AuthorizationProvider;
 import io.vertx.ext.auth.authorization.PermissionBasedAuthorization;
 import io.vertx.ext.auth.authorization.RoleBasedAuthorization;
 import io.vertx.ext.auth.sqlclient.SqlAuthentication;
+import io.vertx.ext.auth.sqlclient.SqlAuthenticationOptions;
 import io.vertx.ext.auth.sqlclient.SqlAuthorization;
 import io.vertx.ext.unit.Async;
 import io.vertx.ext.unit.TestContext;
@@ -107,6 +110,54 @@ public class MySQLTest {
         should.assertTrue(authenticate.failed());
         should.assertNull(authenticate.result());
         should.assertEquals("Invalid username/password", authenticate.cause().getMessage());
+        test.complete();
+      });
+  }
+
+  @Test
+  public void testAuthenticateWithPrincipalMapper(TestContext should) {
+    final Async test = should.async();
+
+    AuthenticationProvider authn = SqlAuthentication.create(mysql,
+      new SqlAuthenticationOptions()
+        .setAuthenticationQuery("SELECT password, email FROM users WHERE username = ?"),
+      row -> new JsonObject()
+        .put("email", row.getString("email"))
+        .put("username", "other")
+        .put("amr", new JsonArray().add("other")));
+
+    Credentials authInfo = new UsernamePasswordCredentials("lopus", "secret");
+
+    authn.authenticate(authInfo)
+      .onComplete(authenticate -> {
+        should.assertTrue(authenticate.succeeded());
+        final User user = authenticate.result();
+        should.assertNotNull(user);
+        should.assertEquals("lopus", user.principal().getString("username"));
+        should.assertEquals(new JsonArray().add("pwd"), user.principal().getJsonArray("amr"));
+        should.assertEquals("lopus@vertx.io", user.principal().getString("email"));
+        should.assertFalse(user.attributes().containsKey("email"));
+        test.complete();
+      });
+  }
+
+  @Test
+  public void testAuthenticateWithFailingPrincipalMapper(TestContext should) {
+    final Async test = should.async();
+
+    AuthenticationProvider authn = SqlAuthentication.create(mysql,
+      new SqlAuthenticationOptions()
+        .setAuthenticationQuery("SELECT password, email FROM users WHERE username = ?"),
+      row -> {
+        throw new IllegalStateException("mapper failure");
+      });
+
+    Credentials authInfo = new UsernamePasswordCredentials("lopus", "secret");
+
+    authn.authenticate(authInfo)
+      .onComplete(authenticate -> {
+        should.assertTrue(authenticate.failed());
+        should.assertEquals("Failure in authentication", authenticate.cause().getMessage());
         test.complete();
       });
   }
