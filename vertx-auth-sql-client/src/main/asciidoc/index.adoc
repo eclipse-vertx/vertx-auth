@@ -39,6 +39,19 @@ The out of the box config assumes certain queries for authentication and authori
 {@link io.vertx.ext.auth.sqlclient.SqlAuthorizationOptions#setPermissionsQuery(String)} and
 {@link io.vertx.ext.auth.sqlclient.SqlAuthorizationOptions#setRolesQuery(String)}, if you want to use them with a different database schema.
 
+When the authentication query returns more columns than the password, you can add them to the principal of the authenticated {@link io.vertx.ext.auth.User} with a mapping function.
+This avoids a second query to load user data, such as its id, right after authentication.
+
+[source,$lang]
+----
+{@link examples.AuthSqlExamples#example10}
+----
+
+The hashed password must be in the first column.
+The mapping function receives the complete row, including the hashed password, so handle this data with care and do not copy secrets into the user.
+The returned JSON object is merged into the user principal, and the `username` and `amr` keys of the principal are kept.
+If the function throws an exception, the authentication fails.
+
 The basic data definition for the storage should look like this:
 
 [source,sql]
