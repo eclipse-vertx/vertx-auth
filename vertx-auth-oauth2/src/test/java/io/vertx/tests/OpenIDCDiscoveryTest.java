@@ -244,4 +244,46 @@ public class OpenIDCDiscoveryTest {
       });
   }
 
+  @Test
+  public void testDiscord(TestContext should) {
+    final Async test = should.async();
+
+    final OAuth2Options expected = ((OAuth2AuthProviderImpl) DiscordAuth.create(rule.vertx(), "client-id", "client-secret")).getConfig();
+
+    DiscordAuth.discover(rule.vertx(), new OAuth2Options().setClientId("client-id").setClientSecret("client-secret"))
+      .onFailure(should::fail)
+      .onSuccess(oauth2 -> {
+        OAuth2Options discovered = ((OAuth2AuthProviderImpl) oauth2).getConfig();
+        should.assertEquals("https://discord.com", discovered.getJWTOptions().getIssuer());
+        // the authorization and user info endpoints of the discovery document are not the documented OAuth2 endpoints
+        should.assertNotNull(discovered.getAuthorizationPath());
+        should.assertNotNull(discovered.getUserInfoPath());
+        should.assertNotNull(discovered.getJwkPath());
+        should.assertNotNull(discovered.getTokenPath());
+        assertSameEndpoint(should, expected, expected.getTokenPath(), discovered.getTokenPath());
+        test.complete();
+      });
+  }
+
+  @Test
+  public void testSpotify(TestContext should) {
+    final Async test = should.async();
+
+    final OAuth2Options expected = ((OAuth2AuthProviderImpl) SpotifyAuth.create(rule.vertx(), "client-id", "client-secret")).getConfig();
+
+    SpotifyAuth.discover(rule.vertx(), new OAuth2Options().setClientId("client-id").setClientSecret("client-secret"))
+      .onFailure(should::fail)
+      .onSuccess(oauth2 -> {
+        OAuth2Options discovered = ((OAuth2AuthProviderImpl) oauth2).getConfig();
+        should.assertEquals("https://accounts.spotify.com", discovered.getJWTOptions().getIssuer());
+        // the authorization and user info endpoints of the discovery document are not the documented OAuth2 endpoints
+        should.assertNotNull(discovered.getAuthorizationPath());
+        should.assertNotNull(discovered.getUserInfoPath());
+        should.assertNotNull(discovered.getJwkPath());
+        should.assertNotNull(discovered.getTokenPath());
+        assertSameEndpoint(should, expected, expected.getTokenPath(), discovered.getTokenPath());
+        test.complete();
+      });
+  }
+
 }

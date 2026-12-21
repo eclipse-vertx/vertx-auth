@@ -129,8 +129,10 @@ A couple of well known OpenID Connect Discovery providers are:
 * Microsoft: `https://login.windows.net/common`
 * IBM Cloud: `https://<region-id>.appid.cloud.ibm.com/oauth/v4/<tenant-id>`
 * Amazon Cognito: `"https://cognito-idp.<region>.amazonaws.com/<user-pool-id>"`
+* Discord: `https://discord.com`
 * Okta: `https://<your-okta-domain>` (org authorization server) or `https://<your-okta-domain>/oauth2/<authorization-server-id>`
 * Ory (Ory Network / Ory Hydra): `https://<project-slug>.projects.oryapis.com`
+* Spotify: `https://accounts.spotify.com`
 * Twitch: `https://id.twitch.tv/oauth2`
 
 This and the given `client id/client secret` is enough to configure your auth provider object.

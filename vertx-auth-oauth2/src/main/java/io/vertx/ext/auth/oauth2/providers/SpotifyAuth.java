@@ -16,6 +16,7 @@
 package io.vertx.ext.auth.oauth2.providers;
 
 import io.vertx.codegen.annotations.VertxGen;
+import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpClientOptions;
 import io.vertx.ext.auth.oauth2.OAuth2Auth;
@@ -34,9 +35,15 @@ import io.vertx.ext.auth.oauth2.OAuth2Options;
  * and returns, among others, {@code id}, {@code display_name}, {@code uri}, {@code href}, {@code images},
  * {@code followers}, {@code external_urls}; {@code country}, {@code product}, {@code explicit_content} require the
  * {@code user-read-private} scope and {@code email} requires the {@code user-read-email} scope.
+ * <p>
+ * Spotify also publishes an OpenID Connect discovery document at
+ * {@code https://accounts.spotify.com/.well-known/openid-configuration}. It advertises the same token endpoint. Its
+ * authorization and user info endpoints are OpenID Connect endpoints, and they are not the endpoints of the
+ * authorization code flow guide. Use {@link #discover(Vertx, OAuth2Options)} to configure the provider from this
+ * document.
  */
 @VertxGen
-public interface SpotifyAuth {
+public interface SpotifyAuth extends OpenIDConnectAuth {
 
   /**
    * Create a OAuth2Auth provider for Spotify
@@ -68,5 +75,27 @@ public interface SpotifyAuth {
         // https://developer.spotify.com/documentation/web-api/reference/get-current-users-profile
         .setUserInfoPath("https://api.spotify.com/v1/me")
         .setScopeSeparator(" "));
+  }
+
+  /**
+   * Create a OAuth2Auth provider for OpenID Connect Discovery. The discovery will use the default site in the
+   * configuration options and attempt to load the well known descriptor. If a site is provided (for example when
+   * running on a custom instance) that site will be used to do the lookup.
+   * <p>
+   * If the discovered config includes a json web key url, it will be also fetched and the JWKs will be loaded
+   * into the OAuth provider so tokens can be decoded.
+   *
+   * @param vertx  the vertx instance
+   * @param config the initial config
+   * @return future with instantiated Oauth2 provider instance handler
+   */
+  static Future<OAuth2Auth> discover(final Vertx vertx, final OAuth2Options config) {
+    // don't override if already set
+    final String site = config.getSite() == null ? "https://accounts.spotify.com" : config.getSite();
+
+    return OpenIDConnectAuth.discover(
+      vertx,
+      new OAuth2Options(config)
+        .setSite(site));
   }
 }
